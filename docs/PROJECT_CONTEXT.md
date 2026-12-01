@@ -106,6 +106,8 @@ firebase/                          Firestore rules, Cloud Functions, Hosting
   rules-tests/                     tests of firestore.rules (see §3, §6)
   web/                             the hosting site (see §3): auth-action.html
                                    is the page the e-mail links open
+hardware/belt/                     the belt's firmware (Arduino) and hardware
+                                   files (see §7)
 .github/workflows/ci-cd.yml        CI/CD pipeline (see §3)
 ```
 
@@ -942,6 +944,27 @@ Not backed by evidence — check in the code instead of assuming:
   own motor instead, with Flutter's three fixed strengths and no amplitude
   (Android's `VibrationEffect` would need a method channel of its own). The
   belt's direction test and the "Aufstellung" use case need the hardware.
+  - **Nothing of the belt connection is implemented:** the scan is a fixed
+    list (`scanForDevices` in `device_type.dart`), belts are stored under
+    `dummy_mac_…`, "connected" only means the setup was finished, there is no
+    Bluetooth LE package or GATT code, and `putBelt` only writes Firestore.
+    The motor count also disagrees with itself: `BeltSectors` assumes 8,
+    `BeltCalib.vibrationSide` assumes 3.
+  - **Answer these before implementing anything for the belt** (from whoever
+    builds the belt and its firmware, `hardware/belt/`), because each answer
+    changes the code:
+    1. BLE or classic Bluetooth? For BLE: the service and characteristic
+       UUIDs, and how a belt is recognised in a scan (name prefix, service
+       UUID).
+    2. Command format: how warning distance, strength and side are encoded,
+       and whether there is a command to run one motor directly (for
+       'Vibration testen' and a reference pulse).
+    3. Motors: how many, and where on the body.
+    4. Sensors: does the belt measure distance and warn by itself with the
+       warning distance the app sends, or does it send obstacles to the app
+       and the app drives the motors (`BeltSectors.forObstacles`)?
+    5. Does the belt keep its settings, or must the app send them again on
+       every connect?
 - **Accessibility: measured in CI, never tested on a device.** Findings of the
   first static review are in `docs/ACCESSIBILITY_AUDIT.md` (a snapshot, mostly
   fixed), what is still to do in `docs/ACCESSIBILITY_TODO.md`, the screen
