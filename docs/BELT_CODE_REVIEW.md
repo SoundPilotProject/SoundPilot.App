@@ -11,7 +11,8 @@ counter-clockwise, and the walking-direction correction pulls the right
 way), the BLE handshake with the 1.5 s failsafe and the 500 ms keep-alive,
 and the slot assignment.
 
-Items 1–3 are plain bugs and can be fixed without the hardware. Items 4 and 7
+Items 1 and 3 are plain bugs and can be fixed without the hardware; item 2
+goes away with the Firebase session (see there). Items 4 and 7
 need measurements in the hall.
 
 ## Bugs
@@ -43,6 +44,11 @@ for that person.
 
 Fix: write `ServerValue.timestamp` and compare against the server time
 (`.info/serverTimeOffset`).
+
+The line-up session goes belt to belt instead (`docs/PROJECT_CONTEXT.md` §7,
+"Settled decisions"), so this goes away with `session_sync.dart`. For its
+replacement: judge a position's age by when the phone *received* it, never by
+a time another device wrote into it.
 
 ### 3. A lost belt connection is not noticed
 
@@ -87,8 +93,10 @@ Fix: document the MTU requirement, or send the distances in binary.
 Live positions of people with disabilities would be under
 `lineups/<sessionId>` with nothing in the repository protecting them, unlike
 Firestore with its rules and their tests (`docs/PROJECT_CONTEXT.md` §6).
-Decide before integrating, together with the open question Realtime Database
-vs. Firestore (§7).
+Decided since: the session goes belt to belt over ESP-NOW without a database
+(`docs/PROJECT_CONTEXT.md` §7, "Settled decisions"), so there is nothing to
+secure in Firebase. The same question moves to the radio: ESP-NOW broadcasts
+are unencrypted unless the belts share a key.
 
 ### 7. Motor pins and weak strengths
 
