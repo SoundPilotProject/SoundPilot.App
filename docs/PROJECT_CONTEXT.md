@@ -972,6 +972,9 @@ Not backed by evidence — check in the code instead of assuming:
       Firebase Realtime Database; whether that, Firestore or something else
       carries the line-up session is undecided (§1: `firebase_database` is
       not included).
+  - **Review of the firmware and the draft:** `docs/BELT_CODE_REVIEW.md` (a
+    snapshot: bugs to fix before integrating, and what needs measuring on the
+    hardware).
 - **Accessibility: measured in CI, never tested on a device.** Findings of the
   first static review are in `docs/ACCESSIBILITY_AUDIT.md` (a snapshot, mostly
   fixed), what is still to do in `docs/ACCESSIBILITY_TODO.md`, the screen
