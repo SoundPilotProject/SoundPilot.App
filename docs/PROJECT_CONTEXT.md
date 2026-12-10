@@ -106,8 +106,13 @@ firebase/                          Firestore rules, Cloud Functions, Hosting
   rules-tests/                     tests of firestore.rules (see §3, §6)
   web/                             the hosting site (see §3): auth-action.html
                                    is the page the e-mail links open
-hardware/belt/                     the belt's firmware (Arduino) and hardware
-                                   files (see §7)
+hardware/belt/                     the belt's hardware and its interface (see §7)
+  README.md                        the belt's BLE interface and commands
+  UWB.md                           the UWB line-up concept and its setup
+  firmware/                        Arduino sketches: belt, UWB anchor, module
+                                   tests
+  app_draft/                       Dart draft of the app side, not built (see
+                                   §7)
 .github/workflows/ci-cd.yml        CI/CD pipeline (see §3)
 ```
 
@@ -939,32 +944,39 @@ Not backed by evidence — check in the code instead of assuming:
   known. Where exercises belong once there are several of them — and how they
   are reached without calibrating first — is undecided.
 - **The belt has no output path:** `BeltSectors` computes per-motor
-  intensities and nothing sends them anywhere, and how many motors a belt has
-  is a guess (`motorCount` defaults to 8). `HapticEngine` pulses the phone's
-  own motor instead, with Flutter's three fixed strengths and no amplitude
-  (Android's `VibrationEffect` would need a method channel of its own). The
-  belt's direction test and the "Aufstellung" use case need the hardware.
-  - **Nothing of the belt connection is implemented:** the scan is a fixed
-    list (`scanForDevices` in `device_type.dart`), belts are stored under
-    `dummy_mac_…`, "connected" only means the setup was finished, there is no
-    Bluetooth LE package or GATT code, and `putBelt` only writes Firestore.
-    The motor count also disagrees with itself: `BeltSectors` assumes 8,
-    `BeltCalib.vibrationSide` assumes 3.
-  - **Answer these before implementing anything for the belt** (from whoever
-    builds the belt and its firmware, `hardware/belt/`), because each answer
-    changes the code:
-    1. BLE or classic Bluetooth? For BLE: the service and characteristic
-       UUIDs, and how a belt is recognised in a scan (name prefix, service
-       UUID).
-    2. Command format: how warning distance, strength and side are encoded,
-       and whether there is a command to run one motor directly (for
-       'Vibration testen' and a reference pulse).
-    3. Motors: how many, and where on the body.
-    4. Sensors: does the belt measure distance and warn by itself with the
-       warning distance the app sends, or does it send obstacles to the app
-       and the app drives the motors (`BeltSectors.forObstacles`)?
-    5. Does the belt keep its settings, or must the app send them again on
-       every connect?
+  intensities and nothing sends them anywhere. `HapticEngine` pulses the
+  phone's own motor instead, with Flutter's three fixed strengths and no
+  amplitude (Android's `VibrationEffect` would need a method channel of its
+  own). The belt's direction test and the "Aufstellung" use case need the
+  hardware.
+  - **Nothing of the belt connection is implemented in the app:** the scan is
+    a fixed list (`scanForDevices` in `device_type.dart`), belts are stored
+    under `dummy_mac_…`, "connected" only means the setup was finished, there
+    is no Bluetooth LE package or GATT code, and `putBelt` only writes
+    Firestore.
+  - **The firmware in `hardware/belt/` defines the interface** (its
+    `README.md` has the details); none of it has run on the real hardware
+    yet. In short: BLE, recognised by its service UUID and named
+    `SoundPilot Gurt T<n>`; three motors (left, middle, right), each driven
+    directly with a PWM strength 0–255 (`<L|M|R|A><0|1><000-255>`); no
+    stored settings and no warning distance on the belt — the app sends every
+    vibration and must repeat it within 1.5 s, or the belt stops it; the belt
+    measures no obstacles, only its UWB distance to anchors in the hall, and
+    the app computes the position.
+  - **What that leaves open for the app:**
+    - `BeltSectors` defaults to 8 motors; this belt has 3, which matches
+      `BeltCalib.vibrationSide`.
+    - Which pin is which side is not confirmed (`MOTOR_LEFT/MIDDLE/RIGHT`).
+    - Without an obstacle sensor, `warningDistanceCm` and
+      `BeltSectors.forObstacles` only have something to measure in the UWB
+      line-up (other people's positions), and the app has to apply the
+      warning distance itself.
+    - How `vibrationStrength` (50–100 %) maps to the PWM value.
+    - Belts could be keyed by their BLE address instead of `dummy_mac_…`.
+    - The Dart draft (`hardware/belt/app_draft/`) shares positions over a
+      Firebase Realtime Database; whether that, Firestore or something else
+      carries the line-up session is undecided (§1: `firebase_database` is
+      not included).
 - **Accessibility: measured in CI, never tested on a device.** Findings of the
   first static review are in `docs/ACCESSIBILITY_AUDIT.md` (a snapshot, mostly
   fixed), what is still to do in `docs/ACCESSIBILITY_TODO.md`, the screen

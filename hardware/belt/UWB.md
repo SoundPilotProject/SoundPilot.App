@@ -25,13 +25,13 @@ Sie werden nur als Anker konfiguriert. Eingemessen wird mit einem Gurt oder eine
 |---|---|
 | `firmware/uwb_anchor/uwb_anchor.ino` | Base-Station (MaUWB_ESP32S3) als Anker A0…A3 |
 | `firmware/soundpilot_belt/soundpilot_belt.ino` | Gurt: UWB-Tag + BLE + 3 Motoren |
-| `lib/uwb/positioning.dart` | Anker-Layout, Trilateration, Glättung (reines Dart) |
-| `lib/uwb/heading.dart` | Blickrichtung (Kompass + Korrektur über Gehrichtung) |
-| `lib/uwb/formation.dart` | Reihe, Kolonne, Kreis, Raster + optimale Platzzuweisung |
-| `lib/uwb/belt.dart` | BLE-Verbindung zum Gurt (ersetzt `clearvision_belt.dart`) |
-| `lib/uwb/lineup_guide.dart` | Vibrationsführung zum Platz |
-| `lib/uwb/session_sync.dart` | Gemeinsame Session über Firebase Realtime DB |
-| `lib/uwb/lineup_controller.dart` | Verbindet alles + Einmessen der Anker mit dem Gurt |
+| `app_draft/uwb/positioning.dart` | Anker-Layout, Trilateration, Glättung (reines Dart) |
+| `app_draft/uwb/heading.dart` | Blickrichtung (Kompass + Korrektur über Gehrichtung) |
+| `app_draft/uwb/formation.dart` | Reihe, Kolonne, Kreis, Raster + optimale Platzzuweisung |
+| `app_draft/uwb/belt.dart` | BLE-Verbindung zum Gurt (ersetzt `clearvision_belt.dart`) |
+| `app_draft/uwb/lineup_guide.dart` | Vibrationsführung zum Platz |
+| `app_draft/uwb/session_sync.dart` | Gemeinsame Session über Firebase Realtime DB |
+| `app_draft/uwb/lineup_controller.dart` | Verbindet alles + Einmessen der Anker mit dem Gurt |
 
 Geprüft: Beide Sketches kompilieren für `esp32:esp32:esp32s3` (Core 3.3.12).
 Die Dart-Dateien laufen ohne Meldungen durch `flutter analyze` (Flutter 3.50).
@@ -68,7 +68,7 @@ Im ClearVision-Repo-Ordner ist er nicht enthalten.
 ```
 flutter pub add flutter_blue_plus flutter_compass firebase_core firebase_database
 ```
-Den Ordner `lib/uwb/` ins SoundPilot-Projekt kopieren. Zusätzlich gebraucht werden:
+Den Ordner `app_draft/uwb/` nach `lib/` im SoundPilot-Projekt kopieren (siehe `README.md`: noch nicht eingebunden). Zusätzlich gebraucht werden:
 Bluetooth-Berechtigungen (Android: `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`; iOS: `NSBluetoothAlwaysUsageDescription`)
 und ein Firebase-Projekt mit aktivierter **Realtime Database**.
 
