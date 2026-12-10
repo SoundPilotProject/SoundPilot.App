@@ -28,7 +28,9 @@ app_draft/uwb/                 Dart draft of the app side (BLE, positioning,
 by CI, and it is reference code for the integration, not something to copy
 into `lib/` as it is: it needs `flutter_blue_plus`, `flutter_compass` and
 `firebase_database` (a Realtime Database next to Firestore, without security
-rules), it has its own belt model next to `BeltCalib` / `BeltSectors` /
+rules — the session is to go from belt to belt over ESP-NOW instead, see
+`docs/PROJECT_CONTEXT.md` §7, "Settled decisions"; the Firebase part of the
+diagram in `UWB.md` is therefore outdated), it has its own belt model next to `BeltCalib` / `BeltSectors` /
 `HapticEngine`, and its comments are German. Integrating it is its own task.
 
 Nothing here has been tested on the real hardware yet (see `UWB.md`).

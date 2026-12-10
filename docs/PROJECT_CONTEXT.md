@@ -968,10 +968,15 @@ Not backed by evidence — check in the code instead of assuming:
       warning distance itself.
     - How `vibrationStrength` (50–100 %) maps to the PWM value.
     - Belts could be keyed by their BLE address instead of `dummy_mac_…`.
-    - The Dart draft (`hardware/belt/app_draft/`) shares positions over a
-      Firebase Realtime Database; whether that, Firestore or something else
-      carries the line-up session is undecided (§1: `firebase_database` is
-      not included).
+    - The line-up session goes from belt to belt (see "Settled decisions"
+      below), but the Dart draft (`hardware/belt/app_draft/`,
+      `session_sync.dart`) still shares it over a Firebase Realtime
+      Database; nothing of the belt-to-belt link is implemented. Open for
+      it: the ESP-NOW message format, the BLE characteristic that hands the
+      other belts' data to the phone, how the belts of one session find
+      each other (Wi-Fi channel, session id) and ignore other groups, and
+      whether the broadcasts need encryption — unencrypted, anyone nearby
+      can receive the distances.
   - **Review of the firmware and the draft:** `docs/BELT_CODE_REVIEW.md` (a
     snapshot: bugs to fix before integrating, and what needs measuring on the
     hardware).
@@ -1020,6 +1025,16 @@ Not backed by evidence — check in the code instead of assuming:
   The marching exercise is not a second screen next to it, and there is no
   separate direction test: the marching cues are what the direction is
   tested with.
+- **The belts of a line-up talk to each other directly, not through the
+  cloud.** Every belt broadcasts its UWB distances to the other belts over
+  ESP-NOW (about 10 times a second) and passes what it receives on to its own
+  phone over BLE; every phone computes all positions itself. The trainer's
+  phone decides the anchor layout, the formation and who goes to which slot,
+  and sends them through its belt the same way, so no two phones assign the
+  same slot. Every participant carries a phone (it computes the guidance and
+  its compass gives the heading). No database is involved: the session works
+  without internet in the hall, no positions leave it, and there is no
+  Realtime Database to secure. Do not bring the Firebase session back.
 - **The registration form scrolls; do not try to fit it on one screen again.**
   Fitting it once cost a text-scale cap and small captions and fields — the
   wrong trade for an app about impaired vision. Sizes are bounded from below
